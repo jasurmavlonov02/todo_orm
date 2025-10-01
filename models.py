@@ -60,7 +60,5 @@ class Todo:
         self.created_at = created_at or datetime.now()
        
 
-
-
-
-
+    def __str__(self):
+        return f"{self.title} - {self.description} - {self.todo_type} - {self.user_id}"

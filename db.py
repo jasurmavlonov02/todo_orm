@@ -2,6 +2,11 @@ import psycopg2
 from models import UserRole
 import utils
 
+from session import Session
+
+
+
+session = Session()
 
 db_info = {
     "database":"abror",
@@ -47,8 +52,17 @@ def create_table_todos():
     """
     cur.execute(create_table_todos_query)
     conn.commit()
-   
+    
 
+def commit(func):
+    def wrapper(*args, **kwargs):
+        result = func(*args,**kwargs)
+        conn.commit()
+        return result
+    return wrapper
+
+   
+@commit
 def add_admin_user():
     insert_admin_user_query = '''
         insert into users(username,password,role,email)
@@ -56,14 +70,27 @@ def add_admin_user():
     '''
     user_data = ('jasur',utils.hash_password('admin123'),UserRole.ADMIN.value,'jasurmavlonov24@gmail.com')
     cur.execute(insert_admin_user_query,user_data)
-    conn.commit()
-
+   
 
 
 
 def init():
     create_table_users()
     create_table_todos()
+    
+    
+
+
+def login_required(func):
+    def wrapper(*args,**kwargs):
+        result = func(*args,**kwargs)
+        
+        if not session.session:
+            raise Exception("Login required")
+        
+        return result
+    
+    return wrapper
    
 
 

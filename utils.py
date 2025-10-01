@@ -1,5 +1,5 @@
 import bcrypt
-
+from models import User
 
 def hash_password(raw_password : str):
     raw_password = raw_password.encode()
@@ -29,6 +29,10 @@ class Response:
         return f'{self.message} - {self.status_code}'
         
         
+
+
+
+
 # 200  get
 
 # 201 post
